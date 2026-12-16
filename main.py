@@ -40,6 +40,11 @@ MAX_SLIPPAGE_BPS = 400    # accept next-open moves up to 4%
 MIN_ORDER_FRAC = 0.004    # ignore orders under 0.4% of equity
 
 
+def clamp(value, low, high):
+    """Bound ``value`` to the closed interval [low, high]."""
+    return max(low, min(high, value))
+
+
 class Bot:
     def __init__(self, hello):
         self.hello = hello
@@ -135,7 +140,7 @@ class Bot:
         if not rets:
             return 0.65
         median_ret = statistics.median(rets)
-        return max(0.10, min(1.0, 0.65 + 30.0 * median_ret))
+        return clamp(0.65 + 30.0 * median_ret, 0.10, 1.0)
 
     def target_weights(self, trade_seq):
         scores = {s: self.score(s) for s in self.symbols}
